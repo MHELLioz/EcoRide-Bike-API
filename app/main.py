@@ -3,7 +3,10 @@ import os
 from fastapi import FastAPI
 from dotenv import load_dotenv
 
-from app.bikes.router import router as bikes_router
+from app.users.routes import routes as users_routes
+
+from app.bikes.routes import routes as bikes_routes
+
 # Carga el archivo .env
 load_dotenv()
 
@@ -20,6 +23,11 @@ app = FastAPI(
     docs_url=docs_url,
     debug=debug_mode
 )
+
+
+app.include_router(users_routes, prefix="/api/v1")
+
+app.include_router(bikes_routes, prefix="/api/v1")
 
 @app.get("/", tags=["Root"])
 def read_root():

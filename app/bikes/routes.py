@@ -7,13 +7,13 @@ from app.database import get_db
 from app.bikes import models, schemas
 from app.errors import ResourceNotFoundException
 
-router = APIRouter(
+routes = APIRouter(
     prefix="/bikes",
     tags=["Bikes"]
 )
 
 # 1. CREAR UNA BICICLETA (POST)
-@router.post("/", response_model=schemas.BikeResponse, status_code=status.HTTP_201_CREATED)
+@routes.post("/", response_model=schemas.BikeResponse, status_code=status.HTTP_201_CREATED)
 def create_bike(bike: schemas.BikeCreate, db: Session = Depends(get_db)):
     # Validar si el número de serie ya está registrado
     db_bike = db.query(models.Bike).filter(models.Bike.numero_serie == bike.numero_serie).first()
@@ -31,12 +31,12 @@ def create_bike(bike: schemas.BikeCreate, db: Session = Depends(get_db)):
     return new_bike
 
 # 2. OBTENER TODAS LAS BICICLETAS (GET)
-@router.get("/", response_model=List[schemas.BikeResponse])
+@routes.get("/", response_model=List[schemas.BikeResponse])
 def get_all_bikes(db: Session = Depends(get_db)):
     return db.query(models.Bike).all()
 
 # 3. OBTENER UNA BICICLETA POR ID (GET)
-@router.get("/{bike_id}", response_model=schemas.BikeResponse)
+@routes.get("/{bike_id}", response_model=schemas.BikeResponse)
 def get_bike_by_id(bike_id: int, db: Session = Depends(get_db)):
     bike = db.query(models.Bike).filter(models.Bike.id == bike_id).first()
     if not bike:
@@ -44,7 +44,7 @@ def get_bike_by_id(bike_id: int, db: Session = Depends(get_db)):
     return bike
 
 # 4. ACTUALIZAR UNA BICICLETA (PUT)
-@router.put("/{bike_id}", response_model=schemas.BikeResponse)
+@routes.put("/{bike_id}", response_model=schemas.BikeResponse)
 def update_bike(bike_id: int, bike_update: schemas.BikeUpdate, db: Session = Depends(get_db)):
     db_bike = db.query(models.Bike).filter(models.Bike.id == bike_id).first()
     if not db_bike:
@@ -61,7 +61,7 @@ def update_bike(bike_id: int, bike_update: schemas.BikeUpdate, db: Session = Dep
     return db_bike
 
 # 5. ELIMINAR UNA BICICLETA (DELETE)
-@router.delete("/{bike_id}", status_code=status.HTTP_204_NO_CONTENT)
+@routes.delete("/{bike_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_bike(bike_id: int, db: Session = Depends(get_db)):
     db_bike = db.query(models.Bike).filter(models.Bike.id == bike_id).first()
     if not db_bike:
