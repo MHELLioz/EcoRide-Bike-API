@@ -30,7 +30,7 @@ Actualmente el proyecto implementa:
 
 ```text
 app/
-    main.py                # Punto de entrada de FastAPI y registro de routers
+    main.py                # Punto de entrada de FastAPI y registro de routes
     database.py            # Conexión directa a entorno, motor y sesión de SQLAlchemy
     errors.py              # Excepciones personalizadas de la API (ResourceNotFoundException)
     bikes/
@@ -77,47 +77,52 @@ PUT /api/v1/bikes/{bike_id} Actualización parcial o total de una bicicleta.
 DELETE /api/v1/bikes/{bike_id} Eliminación física de una bicicleta.
 
 ## Reglas de negocio implementadas
+Reglas de negocio implementadas
 Bicicletas:
 
-El número de serie (numero_serie) debe ser único en el sistema.
+- El numero_serie es obligatorio y no puede duplicarse. La API valida su existencia previa antes de procesar el registro.
 
-modelo y numero_serie son campos obligatorios y no pueden estar vacíos.
+- Estructura CRUD expuesta transparentemente en la documentación automatizada del sistema.
 
-La tarifa por hora (tarifa_por_hora) debe ser estrictamente mayor que 0 (gt=0).
+Usuarios:
 
-Estados permitidos de forma nativa: Disponible, Rentada, Mantenimiento.
+- El email es obligatorio y debe cumplir estrictamente con el formato de correo electrónico real (validado en la capa de esquemas mediante EmailStr).
+
+- No se permiten registros duplicados con el mismo correo electrónico (HTTP 400 Bad Request).
+
+- El estado is_active se inicializa automáticamente en verdadero (True) al momento de la creación.
 
 ## Configuración
 Variables de entorno usadas en el proyecto (gestionadas en el archivo .env local):
 
-DATABASE_URL
-
-APP_ENV
-
-APP_TITLE
-
-DEBUG
-
-ENABLE_DOCS
-
-POSTGRES_USER
-
-POSTGRES_PASSWORD
-
-POSTGRES_DB
+- `DATABASE_URL`
+- `APP_ENV`
+- `APP_TITLE`
+- `DEBUG`
+- `ENABLE_DOCS`
+- `POSTGRES_USER`
+- `POSTGRES_PASSWORD`
+- `POSTGRES_DB`
 
 ## Ejecución con Docker Compose
 Para construir las imágenes e iniciar los contenedores del ecosistema:
 
 Bash
+```bash
 docker compose up --build
-La API queda expuesta en http://localhost:8000 y PostgreSQL queda accesible externamente en el puerto localhost:5434 (para evitar conflictos de puertos locales con otras instancias nativas).
+```
 
-Documentación interactiva
-Si ENABLE_DOCS está habilitado en las variables de entorno, FastAPI expone automáticamente:
+La API queda expuesta en `http://localhost:8000` y PostgreSQL queda accesible externamente en el puerto `localhost:5434` (para evitar conflictos de puertos locales con otras instancias nativas).
 
-Swagger UI: /docs
+## Documentacion interactiva
 
-ReDoc: /redoc
+Si `ENABLE_DOCS` esta habilitado, FastAPI expone:
 
-Especificación estructurada: /openapi.json
+- `/docs`
+- `/redoc`
+- `/openapi.json`
+
+## Documento tecnico
+
+Para una descripcion tecnica detallada del estado actual, revisar `docs/proyecto-actual.md`.
+
