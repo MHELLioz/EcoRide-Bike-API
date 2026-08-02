@@ -60,6 +60,26 @@ def update_bike(bike_id: int, bike_update: schemas.BikeUpdate, db: Session = Dep
     db.refresh(db_bike)
     return db_bike
 
+# 4.5 ACTUALIZAR PARCIALMENTE UNA BICICLETA (PATCH)
+@routes.patch("/{bike_id}", response_model=schemas.BikeResponse) # Asegúrate de que tu esquema se llame así
+def patch_bike(bike_id: int, bike_update: schemas.BikeUpdate, db: Session = Depends(get_db)):
+    db_bike = db.query(models.Bike).filter(models.Bike.id == bike_id).first()
+    if not db_bike:
+        raise ResourceNotFoundException(detail=f"La bicicleta con ID {bike_id} no existe.")
+    
+    update_data = bike_update.model_dump(exclude_unset=True)
+    
+    if not update_data:
+        raise HTTPException(status_code=400, detail="No se proporcionaron campos para actualizar.")
+    
+    for key, value in update_data.items():
+        setattr(db_bike, key, value)
+        
+    db.commit()
+    db.refresh(db_bike)
+    return db_bike
+
+
 # 5. ELIMINAR UNA BICICLETA (DELETE)
 @routes.delete("/{bike_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_bike(bike_id: int, db: Session = Depends(get_db)):

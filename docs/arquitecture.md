@@ -31,7 +31,22 @@ Notas actuales del módulo bikes:
 - `numero_serie` funciona como identificador operacional único de cada unidad e incluye un índice para acelerar búsquedas.
 - `tarifa_por_hora` se almacena como un valor numérico de precisión para permitir cálculos financieros exactos en futuras etapas de rentas.
 
+Notas actuales del módulo rentals:
+
+- `rental_code` se genera automáticamente en el backend usando UUID con el prefijo `ECO-` (ej. `ECO-A1B2C3`) y es único e indexado.
+- `status` se almacena como string con tres estados permitidos por la lógica del negocio:
+    - `active` (por defecto al crear)
+    - `completed`
+    - `cancelled`
+- `total_price` se calcula automáticamente en el backend sin que el cliente intervenga:
+    - `horas = (end_time - start_time).total_seconds() / 3600`
+    - `total_price = horas * bike.tarifa_por_hora`
+- El endpoint de listado (`GET /`) incluye un parámetro opcional de búsqueda (`?status=...`) para filtrar las rentas en la base de datos.
+- Se implementa validación de coherencia de fechas: la fecha de fin no puede ser anterior o igual a la de inicio.
+
+
 Cadena de migraciones actual:
 
 - `4e11cacc3578_initial_bikes_migration.py` -> `bikes`
 - `7c961f4e1d0b_crear_tabla_users.py` -> `users`
+- `62d2a5d13b57_crear_tabla_rentals.py ` -> `rentals`

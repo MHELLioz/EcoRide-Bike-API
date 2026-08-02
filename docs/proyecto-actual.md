@@ -6,24 +6,20 @@ El repositorio implementa una API backend para la gestión de un sistema de rent
 
 - `users`
 
+- `rentals`
+
 El documento describe exclusivamente lo implementado hoy en código.
 
 ## Resumen técnico
-Framework HTTP: FastAPI.
 
-Servidor ASGI: Uvicorn.
-
-ORM: SQLAlchemy.
-
-Base de datos: PostgreSQL.
-
-Migraciones: Alembic.
-
-Configuración: Variables de entorno con python-dotenv.
-
-Validación de datos: Pydantic (V2) y email-validator.
-
-Contenedores: Docker y Docker Compose.
+- **Framework HTTP:** FastAPI.
+- **Servidor ASGI:** Uvicorn.
+- **ORM:** SQLAlchemy.
+- **Base de datos:** PostgreSQL.
+- **Migraciones:** Alembic.
+- **Configuración:** Variables de entorno con `python-dotenv`.
+- **Validación de datos:** Pydantic (V2) y `email-validator`.
+- **Contenedores:** Docker y Docker Compose.
 
 ## Componentes actuales
 
@@ -50,6 +46,7 @@ Contenedores: Docker y Docker Compose.
 `get_db()` como generador de dependencias (Depends) por ciclo de vida de cada Request.
 
 ### 3. Manejo de errores
+
 `app/errors.py` implementa la jerarquía de excepciones del sistema, incluyendo:
 
 `ResourceNotFoundException` (utilizada cuando no se encuentra un ID específico).
@@ -101,20 +98,47 @@ Rutas activas:
 - `PUT /api/v1/users/{user_id}`
 - `DELETE /api/v1/users/{user_id}`
 
-Reglas de negocio implementadas
-Bicicletas:
+### 6. Módulo rentals
+`app/rentals/` gestiona las transacciones del sistema uniendo usuarios y bicicletas.
+Modelo `Rental`:
+- `id` (PK)
+- `rental_code` (Único, Indexado, autogenerado en backend)
+- `user_id` (FK a `users.id`, `ondelete=CASCADE`)
+- `bike_id` (FK a `bikes.id`, `ondelete=CASCADE`)
+- `start_time` (DateTime)
+- `end_time` (DateTime)
+- `total_price` (Float, calculado por el backend)
+- `status` (String: active, completed, cancelled)
 
-- El numero_serie es obligatorio y no puede duplicarse. La API valida su existencia previa antes de procesar el registro.
+Rutas activas:
+- `POST /api/v1/rentals/`
+- `GET /api/v1/rentals/` *(Soporta filtro opcional query por status)*
+- `GET /api/v1/rentals/{rental_id}`
+- `PATCH /api/v1/rentals/{rental_id}` *(Recalcula precio si cambian tiempos)*
+- `DELETE /api/v1/rentals/{rental_id}`
+
+
+## Reglas de negocio implementadas
+
+**Bicicletas:**
+
+- El `numero_serie` es obligatorio y no puede duplicarse. La API valida su existencia previa antes de procesar el registro.
 
 - Estructura CRUD expuesta transparentemente en la documentación automatizada del sistema.
 
-Usuarios:
+**Usuarios:**
 
-- El email es obligatorio y debe cumplir estrictamente con el formato de correo electrónico real (validado en la capa de esquemas mediante EmailStr).
+- El `email` es obligatorio y debe cumplir estrictamente con el formato de correo electrónico real (validado en la capa de esquemas mediante EmailStr).
 
 - No se permiten registros duplicados con el mismo correo electrónico (HTTP 400 Bad Request).
 
-- El estado is_active se inicializa automáticamente en verdadero (True) al momento de la creación.
+- El `estado is_active` se inicializa automáticamente en verdadero (True) al momento de la creación.
+
+**Rentas (Rentals):**
+- **Código Automático:** `rental_code` se genera mediante UUID con prefijo corporativo (`ECO-XXXXXX`).
+- **Coherencia Temporal:** No se permiten rentas donde la fecha de finalización sea menor o igual a la de inicio.
+- **Precio Dinámico Automatizado:** El `total_price` no lo envía el cliente; el backend calcula la duración en segundos, la convierte a horas y la multiplica por la `tarifa_por_hora` de la bicicleta elegida.
+- **Filtro de Listado:** El endpoint de lectura masiva permite búsquedas específicas mediante el parámetro opcional `?status=...`.
 
 ## Persistencia y migraciones
 Alembic está configurado dinámicamente mediante la inyección del metadata corporativo (target_metadata = Base.metadata) dentro de alembic/env.py.
@@ -124,6 +148,8 @@ Versiones de esquema registradas en el historial:
 `4e11cacc3578_initial_bikes_migration.py` mapea y genera la tabla estructural de `bikes`.
 
 `7c961f4e1d0b_crear_tabla_users.py` mapea, genera la tabla estructural de `users` e implementa las restricciones únicas de índices.
+
+`d98d735bfb97_crear_tabla_rentals.py` crea `rentals` junto con las restricciones de Llaves Foráneas.
 
 ## Ejecución en contenedores
 `Dockerfile` :

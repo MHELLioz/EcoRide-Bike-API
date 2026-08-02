@@ -77,20 +77,27 @@ PUT /api/v1/bikes/{bike_id} Actualización parcial o total de una bicicleta.
 DELETE /api/v1/bikes/{bike_id} Eliminación física de una bicicleta.
 
 ## Reglas de negocio implementadas
-Reglas de negocio implementadas
-Bicicletas:
+
+
+**Bicicletas:**
 
 - El numero_serie es obligatorio y no puede duplicarse. La API valida su existencia previa antes de procesar el registro.
 
 - Estructura CRUD expuesta transparentemente en la documentación automatizada del sistema.
 
-Usuarios:
+**Usuarios:**
 
 - El email es obligatorio y debe cumplir estrictamente con el formato de correo electrónico real (validado en la capa de esquemas mediante EmailStr).
 
 - No se permiten registros duplicados con el mismo correo electrónico (HTTP 400 Bad Request).
 
 - El estado is_active se inicializa automáticamente en verdadero (True) al momento de la creación.
+
+**Rentas (Rentals):**
+- **Código Automático:** `rental_code` se genera mediante UUID con prefijo corporativo (`ECO-XXXXXX`).
+- **Coherencia Temporal:** No se permiten rentas donde la fecha de finalización sea menor o igual a la de inicio.
+- **Precio Dinámico Automatizado:** El `total_price` no lo envía el cliente; el backend calcula la duración en segundos, la convierte a horas y la multiplica por la `tarifa_por_hora` de la bicicleta elegida.
+- **Filtro de Listado:** El endpoint de lectura masiva permite búsquedas específicas mediante el parámetro opcional `?status=...`.
 
 ## Configuración
 Variables de entorno usadas en el proyecto (gestionadas en el archivo .env local):

@@ -57,6 +57,27 @@ def update_user(user_id: int, user_update: schemas.UserUpdate, db: Session = Dep
     db.refresh(db_user)
     return db_user
 
+# 4.5 ACTUALIZAR PARCIALMENTE UN USUARIO (PATCH)
+@routes.patch("/{user_id}", response_model=schemas.UserResponse)
+def patch_user(user_id: int, user_update: schemas.UserUpdate, db: Session = Depends(get_db)):
+    db_user = db.query(models.User).filter(models.User.id == user_id).first()
+    if not db_user:
+        raise ResourceNotFoundException(detail=f"El usuario con ID {user_id} no existe.")
+    
+    # exclude_unset=True es el truco mágico de Pydantic para PATCH:
+    # solo toma los campos que el cliente envió explícitamente en el JSON
+    update_data = user_update.model_dump(exclude_unset=True)
+    
+    if not update_data:
+        raise HTTPException(status_code=400, detail="No se proporcionaron campos para actualizar.")
+
+    for key, value in update_data.items():
+        setattr(db_user, key, value)
+        
+    db.commit()
+    db.refresh(db_user)
+    return db_user
+
 # 5. ELIMINAR UN USUARIO (DELETE)
 @routes.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_user(user_id: int, db: Session = Depends(get_db)):

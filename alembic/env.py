@@ -10,6 +10,7 @@ from alembic import context
 from app.database import Base
 from app.bikes import models
 from app.users import models as users_models
+from app.rentals.models import Rental
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
